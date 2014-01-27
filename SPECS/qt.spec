@@ -5,8 +5,8 @@
 %define no_pch -no-pch
 
 # See http://bugzilla.redhat.com/223663
-%define multilib_archs x86_64 %{ix86} ppc64 ppc s390x s390 sparc64 sparcv9
-%define multilib_basearchs x86_64 ppc64 s390x sparc64
+%define multilib_archs x86_64 %{ix86} ppc64 ppc s390x s390 sparc64 sparcv9 aarch64
+%define multilib_basearchs x86_64 ppc64 s390x sparc64 aarch64
 
 %if 0%{?fedora} > 16 || 0%{?rhel} > 6
 # use external qt_settings pkg
@@ -26,7 +26,7 @@ Summary: Qt toolkit
 Name:    qt
 Epoch:   1
 Version: 4.8.5
-Release: 3%{?dist}
+Release: 8%{?dist}
 
 # See LGPL_EXCEPTIONS.txt, LICENSE.GPL3, respectively, for exception details
 License: (LGPLv2 with exceptions or GPLv3 with exceptions) and ASL 2.0 and BSD and FTL and MIT
@@ -133,17 +133,27 @@ Patch82: qt-everywhere-opensource-src-4.8.5-QTBUG-4862.patch
 # poll support
 Patch83: qt-4.8-poll.patch
 
+# aarch64 support
+Patch84: aarch64.patch
+Patch85: aarch64_fix_atomic_set.patch
+
+# prevent overflow warning
+Patch86: qt-gcc-warning-overflow.patch
+
 # upstream patches
 # http://codereview.qt-project.org/#change,22006
 Patch100: qt-everywhere-opensource-src-4.8.1-qtgahandle.patch
+
 # REVERT fix for https://bugreports.qt-project.org/browse/QTBUG-30076
 # (hopefully just a short-term fix/hack until there's something better)
 # regresses/changes postgresql driver behavior
 Patch101: qt-everywhere-opensource-src-4.8.5-QTBUG-30076.patch
+
 # backported from Qt5 (essentially)
 # http://bugzilla.redhat.com/702493
 # https://bugreports.qt-project.org/browse/QTBUG-5545
 Patch102: qt-everywhere-opensource-src-4.8.5-qgtkstyle_disable_gtk_theme_check.patch
+
 # workaround for MOC issues with Boost headers (#756395)
 # https://bugreports.qt-project.org/browse/QTBUG-22829
 Patch113: qt-everywhere-opensource-src-4.8.5-QTBUG-22829.patch
@@ -188,6 +198,9 @@ Source31: hi48-app-qt4-logo.png
 %define no_javascript_jit -no-javascript-jit
 %define ibase -no-sql-ibase
 %define tds -no-sql-tds
+%endif
+%ifarch aarch64
+%define no_javascript_jit -no-javascript-jit
 %endif
 
 # See http://bugzilla.redhat.com/196901
@@ -499,12 +512,17 @@ rm -fv mkspecs/linux-g++*/qmake.conf.multilib-optflags
 %patch81 -p1 -b .assistant-crash
 %patch82 -p1 -b .QTBUG-4862
 %patch83 -p1 -b .poll
+%patch84 -p1 -b .aarch64
+%patch85 -p1 -b .aarch64_fix_atomic_set.patch
+%patch86 -p1 -b .gcc-overflow-warning
 
 # upstream patches
 %patch100 -p1 -b .QTgaHandler
 %patch101 -p1 -R -b .QTBUG-30076
 %patch102 -p1 -b .qgtkstyle_disable_gtk_theme_check
 %patch113 -p1 -b .QTBUG-22829
+
+# upstream git
 
 # security fixes
 
@@ -521,6 +539,11 @@ RPM_OPT_FLAGS=`echo $RPM_OPT_FLAGS | sed 's|-fexceptions||g'`
 # https://bugzilla.redhat.com/478481
 %ifarch x86_64
 %define platform linux-g++
+%endif
+
+%ifarch aarch64
+# aarch64 gcc does not support -m64
+%define platform linux-g++-aarch64
 %endif
 
 sed -i -e "s|-O2|$RPM_OPT_FLAGS|g" \
@@ -610,6 +633,14 @@ done
   %{!?demos:-nomake demos} \
   %{!?examples:-nomake examples}
 
+# create Makefile correctly
+qtbuilddir=%{_builddir}/qt-everywhere-opensource-src-%{version}
+for d in complexpingpong pingpong ; do
+  pushd examples/dbus/$d
+  $qtbuilddir/bin/qmake -spec $qtbuilddir/mkspecs/%{platform}/
+  popd
+done
+
 make %{?_smp_mflags}
 
 # TODO: consider patching tools/tools.pro to enable building this by default
@@ -623,6 +654,8 @@ LD_LIBRARY_PATH=`pwd`/lib bin/lrelease translations/*.ts
 rm -rf %{buildroot}
 
 make install INSTALL_ROOT=%{buildroot}
+
+install -m 0644 src/corelib/arch/qatomic_aarch64.h %{buildroot}%{_qt4_headerdir}/QtCore/qatomic_aarch64.h
 
 %if 0%{?qvfb}
 make install INSTALL_ROOT=%{buildroot} -C tools/qvfb
@@ -1179,6 +1212,22 @@ fi
 
 
 %changelog
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1:4.8.5-8
+- Mass rebuild 2014-01-24
+
+* Wed Jan 15 2014 Honza Horak <hhorak@redhat.com> - 1:4.8.5-7
+- Rebuild for mariadb-libs
+  Related: #1045013
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 1:4.8.5-6
+- Mass rebuild 2013-12-27
+
+* Wed Nov 20 2013 Than Ngo <than@redhat.com> - 1:4.8.5-5
+- add fix to prevent overflow warning
+
+* Wed Nov 20 2013 Than Ngo <than@redhat.com> - 1:4.8.5-4
+- add AArch64 support, patches from Ubuntu
+
 * Wed Jul 31 2013 Than Ngo <than@redhat.com> - 1:4.8.5-3
 - revert upstream postgresql driver changes wrt escaping (QTBUG-30076)
 
