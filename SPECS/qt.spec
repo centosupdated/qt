@@ -5,8 +5,8 @@
 %define no_pch -no-pch
 
 # See http://bugzilla.redhat.com/223663
-%define multilib_archs x86_64 %{ix86} ppc64 ppc s390x s390 sparc64 sparcv9 aarch64
-%define multilib_basearchs x86_64 ppc64 s390x sparc64 aarch64
+%define multilib_archs x86_64 %{ix86} ppc64 ppc s390x s390 sparc64 sparcv9 aarch64 ppc64le
+%define multilib_basearchs x86_64 ppc64 s390x sparc64 aarch64 ppc64le
 
 %if 0%{?fedora} > 16 || 0%{?rhel} > 6
 # use external qt_settings pkg
@@ -26,7 +26,7 @@ Summary: Qt toolkit
 Name:    qt
 Epoch:   1
 Version: 4.8.5
-Release: 8%{?dist}
+Release: 11%{?dist}
 
 # See LGPL_EXCEPTIONS.txt, LICENSE.GPL3, respectively, for exception details
 License: (LGPLv2 with exceptions or GPLv3 with exceptions) and ASL 2.0 and BSD and FTL and MIT
@@ -135,10 +135,15 @@ Patch83: qt-4.8-poll.patch
 
 # aarch64 support
 Patch84: aarch64.patch
-Patch85: aarch64_fix_atomic_set.patch
+
+# fix aarch64 detection
+Patch85: fix-aarch64-detection.patch
 
 # prevent overflow warning
 Patch86: qt-gcc-warning-overflow.patch
+
+# ppc64le support
+Patch87: qt-everywhere-opensource-src-4.8-ppc64le_support.patch
 
 # upstream patches
 # http://codereview.qt-project.org/#change,22006
@@ -513,8 +518,9 @@ rm -fv mkspecs/linux-g++*/qmake.conf.multilib-optflags
 %patch82 -p1 -b .QTBUG-4862
 %patch83 -p1 -b .poll
 %patch84 -p1 -b .aarch64
-%patch85 -p1 -b .aarch64_fix_atomic_set.patch
+%patch85 -p1 -b .fix-aarch64-detection
 %patch86 -p1 -b .gcc-overflow-warning
+%patch87 -p1 -b .ppc64le
 
 # upstream patches
 %patch100 -p1 -b .QTgaHandler
@@ -1212,6 +1218,16 @@ fi
 
 
 %changelog
+* Wed Sep 02 2015 Jan Grulich <jgrulich@redhat.com> - 1:4.8.5-11
+- aarch64 fixes
+  Resolves: bz#1258902
+
+* Thu Aug 21 2014 Than Ngo <than@redhat.com> - 1:4.8.5-10
+- Resolves: bz#1125662, add support ppc64le arch
+
+* Wed Aug 20 2014 Than Ngo <than@redhat.com> - 1:4.8.5-9
+- Resolves: bz#1125662
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1:4.8.5-8
 - Mass rebuild 2014-01-24
 
