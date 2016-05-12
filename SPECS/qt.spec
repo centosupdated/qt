@@ -26,7 +26,7 @@ Summary: Qt toolkit
 Name:    qt
 Epoch:   1
 Version: 4.8.5
-Release: 11%{?dist}
+Release: 12%{?dist}
 
 # See LGPL_EXCEPTIONS.txt, LICENSE.GPL3, respectively, for exception details
 License: (LGPLv2 with exceptions or GPLv3 with exceptions) and ASL 2.0 and BSD and FTL and MIT
@@ -162,6 +162,10 @@ Patch102: qt-everywhere-opensource-src-4.8.5-qgtkstyle_disable_gtk_theme_check.p
 # workaround for MOC issues with Boost headers (#756395)
 # https://bugreports.qt-project.org/browse/QTBUG-22829
 Patch113: qt-everywhere-opensource-src-4.8.5-QTBUG-22829.patch
+
+# revert fix for QTBUG-15319
+# https://bugzilla.redhat.com/show_bug.cgi?id=1259675
+Patch114: qt-revert-QTBUG-15319-fix-shortcuts-with-secondary-Xkb.patch
 
 ## upstream git
 
@@ -527,6 +531,7 @@ rm -fv mkspecs/linux-g++*/qmake.conf.multilib-optflags
 %patch101 -p1 -R -b .QTBUG-30076
 %patch102 -p1 -b .qgtkstyle_disable_gtk_theme_check
 %patch113 -p1 -b .QTBUG-22829
+%patch114 -p1 -b .revert-QTBUG-15319-fix-shortcuts-with-secondary-Xkb.patch
 
 # upstream git
 
@@ -1218,6 +1223,10 @@ fi
 
 
 %changelog
+* Thu Mar 24 2016 Jan Grulich <jgrulich@redhat.com> - 1:4.8.5-12
+- Revert upstream fix for QTBUG-15319
+  Resolves: bz#1321025
+
 * Wed Sep 02 2015 Jan Grulich <jgrulich@redhat.com> - 1:4.8.5-11
 - aarch64 fixes
   Resolves: bz#1258902
