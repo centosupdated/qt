@@ -26,7 +26,7 @@ Summary: Qt toolkit
 Name:    qt
 Epoch:   1
 Version: 4.8.5
-Release: 13%{?dist}
+Release: 15%{?dist}
 
 # See LGPL_EXCEPTIONS.txt, LICENSE.GPL3, respectively, for exception details
 License: (LGPLv2 with exceptions or GPLv3 with exceptions) and ASL 2.0 and BSD and FTL and MIT
@@ -170,7 +170,11 @@ Patch113: qt-everywhere-opensource-src-4.8.5-QTBUG-22829.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1259675
 Patch114: qt-revert-QTBUG-15319-fix-shortcuts-with-secondary-Xkb.patch
 
-## upstream git
+# Bug 1378865 - Qt based applications get killed in Gnome before confirmation for Logout/Shutdown/Restart
+Patch115: qt-everywhere-opensource-src-4.8.5-do-not-close-apps-on-gnome-shutdown-dialog.patch
+
+# Bug 1489851 - Backport security improvement patch to the current QT 4.8.5 in RHEL7
+Patch150: qt-4.8.5-fix-data-corruption-in-readData.patch
 
 # security patches
 
@@ -536,8 +540,10 @@ rm -fv mkspecs/linux-g++*/qmake.conf.multilib-optflags
 %patch102 -p1 -b .qgtkstyle_disable_gtk_theme_check
 %patch113 -p1 -b .QTBUG-22829
 %patch114 -p1 -b .revert-QTBUG-15319-fix-shortcuts-with-secondary-Xkb.patch
+%patch115 -p1 -b .qt-everywhere-opensource-src-4.8.5-do-not-close-apps-on-gnome-shutdown-dialog
 
 # upstream git
+%patch150 -p1 -b .fix-data-corruption-in-readData
 
 # security fixes
 
@@ -1222,6 +1228,14 @@ fi
 
 
 %changelog
+* Mon Sep 11 2017 Jan Grulich <jgrulich@redhat.com> - 1:4.8.5-15
+- Fix data corruption in readData()
+  Resolves: bz#1489851
+
+* Wed May 24 2017 Jan Grulich <jgrulich@redhat.com> - 1:4.8.5-14
+- Don't close Qt apps in Gnome on shutdown dialog
+  Resolves: bz#1378865
+
 * Mon May 02 2016 Jan Grulich <jgrulich@redhat.com> - 1:4.8.5-13
 - Prefer adwaita-qt theme over gtk
   Resolves: bz#1332094
