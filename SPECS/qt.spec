@@ -26,7 +26,7 @@ Summary: Qt toolkit
 Name:    qt
 Epoch:   1
 Version: 4.8.7
-Release: 3%{?dist}
+Release: 8%{?dist}
 
 # See LGPL_EXCEPTIONS.txt, LICENSE.GPL3, respectively, for exception details
 License: (LGPLv2 with exceptions or GPLv3 with exceptions) and ASL 2.0 and BSD and FTL and MIT
@@ -201,9 +201,22 @@ Patch114: qt-revert-QTBUG-15319-fix-shortcuts-with-secondary-Xkb.patch
 Patch115: qt-everywhere-opensource-src-4.8.5-do-not-close-apps-on-gnome-shutdown-dialog.patch
 
 
+
 ## upstream git
 
 # security patches
+# Bug 1667861 - CVE-2018-15518 qt: qt5-qtbase: Double free in QXmlStreamReader
+Patch200: qt-fix-possible-heap-corruption-in-qxmlstream.patch
+# Bug 1702031 - CVE-2018-19872 qt: malformed PPM image causing division by zero and crash in qppmhandler.cpp
+Patch201: qt-fix-crash-in-qppmhandler-for-certain-malformed-images.patch
+# Bug 1667882 - CVE-2018-19869 qt: qt5-qtsvg: Invalid parsing of malformed url reference resulting in a denial of service
+Patch202: qtsvg-fix-crash-when-parsing-malformed-url-reference.patch
+# Bug 1667863 - CVE-2018-19870 qt: qt5-qtbase: QImage allocation failure in qgifhandler
+Patch203: qt-check-for-qimage-allocation-failure-in-qgifhandler.patch
+# Bug 1667879 - CVE-2018-19871 qt: qt5-qtimageformats: QTgaFile CPU exhaustion
+Patch204: qt-tga-handler-check-for-out-of-range-image-size.patch
+# Bug 1667862 - CVE-2018-19873 qt: qt5-qtbase: QBmpHandler segmentation fault on malformed BMP file
+Patch205: qt-bmp-image-handler-check-for-out-of-range-image-size.patch
 
 # desktop files
 Source20: assistant.desktop
@@ -611,6 +624,12 @@ rm -rf src/3rdparty/clucene
 # upstream git
 
 # security fixes
+%patch200 -p1 -b .qt-fix-possible-heap-corruption-in-qxmlstream
+%patch201 -p1 -b .qt-fix-crash-in-qppmhandler-for-certain-malformed-images
+%patch202 -p1 -b .fix-crash-when-parsing-malformed-url-reference
+%patch203 -p1 -b .check-for-qimage-allocation-failure-in-qgifhandler.patch
+%patch204 -p1 -b .tga-handler-check-for-out-of-range-image-size.patch
+%patch205 -p1 -b .bmp-image-handler-check-for-out-of-range-image-size.patch
 
 %define platform linux-g++
 
@@ -1328,6 +1347,28 @@ fi
 
 
 %changelog
+* Fri Dec 06 2019 Jan Grulich <jgrulich@redhat.com> - 1:4.8.7-8
+- Fix QImage allocation failure in qgifhandler
+  Resolves: bz#1667863
+
+- Fix QTgaFile CPU exhaustion
+  Resolves: bz#1667879
+
+- Fix QBmpHandler segmentation fault on malformed BMP file
+  Resolves: bz#1667862
+
+* Tue Oct 29 2019 Jan Grulich <jgrulich@redhat.com> - 1:4.8.7-7
+- Fix crash when parsing malformed url reference in svg
+  Resolves: bz#1667882
+
+* Wed Oct 23 2019 Jan Grulich <jgrulich@redhat.com> - 1:4.8.7-6
+- Fix crash in qppmhandler for certain malformed image files
+  Resolves: bz#1702031
+
+* Wed Oct 23 2019 Jan Grulich <jgrulich@redhat.com> - 1:4.8.7-5
+- Fix possible heap corruption in QXmlStream
+  Resolves: bz#1667861
+
 * Thu Mar 21 2019 Jan Grulich <jgrulich@redhat.com> - 1:4.8.7-3
 - Revert fix for font cache check in QFontEngineFT::recalcAdvances()
   Resolves: bz#1684167
@@ -1342,8 +1383,6 @@ fi
 
 - Don't close Qt apps in Gnome on shutdown dialog
   Resolves: bz#1378865
-
-* Wed May 24 2017 Jan Grulich <jgrulich@redhat.com> - 1:4.8.5-14
 
 * Mon May 02 2016 Jan Grulich <jgrulich@redhat.com> - 1:4.8.5-13
 - Prefer adwaita-qt theme over gtk
